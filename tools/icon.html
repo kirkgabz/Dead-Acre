@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><body style="margin:0;background:#111">
+<script>
+// Draws the app icon: blood moon over a palisade and a watchtower. mask = full-bleed for maskable icons.
+function icon(S, mask) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  const u = S / 512;
+  x.save();
+  if (!mask) { const r = 96 * u; x.beginPath(); x.moveTo(r, 0); x.arcTo(S, 0, S, S, r); x.arcTo(S, S, 0, S, r); x.arcTo(0, S, 0, 0, r); x.arcTo(0, 0, S, 0, r); x.closePath(); x.clip(); }
+  const sky = x.createLinearGradient(0, 0, 0, S); sky.addColorStop(0, '#0b0c12'); sky.addColorStop(0.55, '#2a0f0c'); sky.addColorStop(1, '#3a140c');
+  x.fillStyle = sky; x.fillRect(0, 0, S, S);
+  const k = mask ? 0.8 : 1, cx = S / 2, oy = mask ? S * 0.1 : 0; // keep the motif inside the maskable safe zone
+  const mx = cx + 70 * u * k, my = 190 * u * k + oy, mr = 92 * u * k;
+  const g = x.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 2.6); g.addColorStop(0, 'rgba(255,80,40,.55)'); g.addColorStop(1, 'rgba(255,60,30,0)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const mg = x.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr); mg.addColorStop(0, '#ff8a5a'); mg.addColorStop(0.7, '#d0341f'); mg.addColorStop(1, '#8a1a10');
+  x.fillStyle = mg; x.beginPath(); x.arc(mx, my, mr, 0, 6.283); x.fill();
+  x.fillStyle = 'rgba(90,10,6,.35)'; for (const [a, b, r] of [[-0.3, 0.1, 0.18], [0.25, -0.25, 0.12], [0.1, 0.35, 0.1]]) { x.beginPath(); x.arc(mx + a * mr, my + b * mr, r * mr, 0, 6.283); x.fill(); }
+  // ground
+  const base = S - (mask ? 120 : 92) * u;
+  x.fillStyle = '#0a0806'; x.fillRect(0, base, S, S - base);
+  // watchtower
+  const tx = cx - 150 * u * k, tw = 74 * u * k, th = 250 * u * k;
+  x.fillStyle = '#0a0806';
+  x.fillRect(tx, base - th + 40 * u * k, tw, 22 * u * k);
+  x.beginPath(); x.moveTo(tx - 10 * u * k, base - th + 40 * u * k); x.lineTo(tx + tw / 2, base - th); x.lineTo(tx + tw + 10 * u * k, base - th + 40 * u * k); x.fill();
+  x.lineWidth = 9 * u * k; x.strokeStyle = '#0a0806';
+  x.beginPath(); x.moveTo(tx + 6 * u, base - th + 60 * u * k); x.lineTo(tx - 4 * u, base); x.moveTo(tx + tw - 6 * u, base - th + 60 * u * k); x.lineTo(tx + tw + 4 * u, base);
+  x.moveTo(tx, base - th * 0.55); x.lineTo(tx + tw, base - th * 0.25); x.moveTo(tx + tw, base - th * 0.55); x.lineTo(tx, base - th * 0.25); x.stroke();
+  x.fillStyle = '#ffb24a'; x.fillRect(tx + tw * 0.3, base - th + 44 * u * k, tw * 0.4, 12 * u * k);
+  // palisade
+  const pw = 30 * u * k;
+  for (let i = -1; i * pw < S + pw; i++) {
+    const px = i * pw + 4 * u, h = (112 + ((i * 37) % 5) * 9) * u * k;
+    x.fillStyle = i % 2 ? '#0d0a07' : '#100c08';
+    x.beginPath(); x.moveTo(px, base + 2); x.lineTo(px, base - h); x.lineTo(px + pw / 2, base - h - 22 * u * k); x.lineTo(px + pw, base - h); x.lineTo(px + pw, base + 2); x.fill();
+  }
+  x.fillStyle = '#0a0806'; x.fillRect(0, base - 62 * u * k, S, 10 * u * k);
+  x.restore();
+  return c.toDataURL('image/png');
+}
+window.makeIcons = () => JSON.stringify({ 'icon-192.png': icon(192, false), 'icon-512.png': icon(512, false), 'maskable-512.png': icon(512, true), 'preview.png': icon(512, false) });
+document.body.innerHTML = '<img id=p>'; document.getElementById('p').src = icon(512, false);
+</script></body></html>

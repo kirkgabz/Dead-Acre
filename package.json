@@ -1,0 +1,13 @@
+{
+  "name": "dead-acre",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zombie survival base-builder for the browser. Installable PWA, no build step.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs 5173",
+    "test": "node --test tests/sim.test.mjs",
+    "icons": "node tools/icons.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

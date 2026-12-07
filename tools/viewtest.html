@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { newGame, step, api, STEP, tod } from '../src/sim/sim.js';
+import { eventView } from '../src/sim/events.js';
+import { View } from '../src/render/view.js';
+const q = new URLSearchParams(location.search);
+const st = newGame({ seed: +(q.get('seed') || 7) });
+const target = +(q.get('min') || 0);
+const bot = () => { while (st.eventQueue.length) { const v = eventView(st, st.eventQueue[0]); api.resolveEvent(st, Math.max(0, v.choices.findIndex((c) => !c.disabled))); } if (st.report) api.closeReport(st); };
+let manned = false;
+while (st.time < target) { bot(); if (!manned && tod(st) > 1100) { api.autoMan(st); manned = true; } step(st, STEP); }
+const v = new View(document.getElementById('c'));
+v.resize(innerWidth, innerHeight);
+const A = st.arenas[q.get('arena') || 'base'] || st.arenas.base;
+const c = v.cam(st, A); if (q.get('z')) c.z = +q.get('z');
+const ui = { sel: new Set(st.soldiers.slice(0, 2).map((s) => s.id)), selB: st.base.buildings[0].id, mode: q.get('mode') };
+let t = 0; function frame() { t += 1 / 60; bot(); step(st, STEP / 2); v.draw(st, A, ui, t); requestAnimationFrame(frame); } frame();
+window.st = st; window.view = v;
+</script></body></html>

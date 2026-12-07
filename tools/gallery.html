@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dead Acre art gallery</title>
+<style>body{margin:0;background:#222;color:#eee;font:12px Bahnschrift,sans-serif}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { BUILDINGS, T } from '../src/sim/data.js';
+import { drawBuilding } from '../src/render/buildings.js';
+import { ground } from '../src/render/gfx.js';
+import { soldier, zombie } from '../src/render/units.js';
+const q = new URLSearchParams(location.search);
+const types = (q.get('types') || Object.keys(BUILDINGS).join(',')).split(',');
+const lit = q.has('lit');
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const cellW = 5.6 * T, cellH = 4.9 * T, cols = 7; // L1..L5, ruined, building
+c.width = cols * cellW + 90; c.height = types.length * cellH + 20;
+ground(ctx, c.width, c.height, 3);
+if (lit) { ctx.fillStyle = 'rgba(8,10,20,.6)'; ctx.fillRect(0, 0, c.width, c.height); }
+let id = 1;
+types.forEach((type, r) => {
+  const d = BUILDINGS[type];
+  ctx.fillStyle = '#fff'; ctx.fillText(type, 6, r * cellH + 20);
+  for (let k = 0; k < cols; k++) {
+    const lvl = k < 5 ? k + 1 : k === 5 ? Math.min(2, d.maxLvl) : 0;
+    if (k < 5 && lvl > d.maxLvl) continue;
+    const b = { id: id++, type, lvl, x: (90 + k * cellW) / T + 0.5, y: (r * cellH + 10) / T + 0.5, w: d.size[0], h: d.size[1], hp: 1, maxHp: 1, workers: [1, 2], soldiers: [], build: k === 6 ? { to: 1, left: 40, total: 100 } : null, ruined: k === 5, on: true, uses: d.uses || 1, active: type === 'decoy' && k === 1 ? 10 : 0, ang: -0.5, powered: true, lit: true };
+    if (k === 4 && d.maxLvl >= 5) b.hp = 0.25;
+    b.x = Math.round(b.x * 2) / 2; b.y = Math.round(b.y * 2) / 2;
+    drawBuilding(ctx, b, { t: 0.7, lit, dark: lit });
+  }
+});
+if (q.has('units')) { const cls = ['rifleman','brawler','shotgunner','sniper','medic','engineer','scout','heavy']; cls.forEach((k, i) => soldier(ctx, 60 + i * 50, c.height - 60, -0.3, { cls: k, seed: i + 1, hp: 0.6, wcat: ['rifle','melee','shotgun','sniper','smg','pistol','bow','lmg'][i] }));
+  ['shambler','runner','bloater','brute','screamer','crawler','climber','armored'].forEach((t, i) => zombie(ctx, { t, id: i, x: 500 + i * 60, y: c.height - 60, ang: 2.5, hp: 10, maxHp: 20 }, 0.5, { hp: true })); }
+window.done = true;
+</script></body></html>
