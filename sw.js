@@ -1,5 +1,5 @@
 // Offline support. Network first (so a new deploy is picked up straight away), cache as the fallback.
-const VERSION = 'dead-acre-v1.0.0';
+const VERSION = 'dead-acre-v1.1.0';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'src/ui/style.css', 'src/main.js', 'src/config.js', 'src/store.js', 'src/audio.js',
   'src/sim/base.js', 'src/sim/combat.js', 'src/sim/data.js', 'src/sim/events.js', 'src/sim/grid.js', 'src/sim/log.js', 'src/sim/loot.js',
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // leaderboard and GitHub go straight to the network
+  if (url.origin !== location.origin || url.pathname.includes('/api/')) return; // the leaderboard always goes to the network
   e.respondWith(
     fetch(req).then((res) => {
       if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }

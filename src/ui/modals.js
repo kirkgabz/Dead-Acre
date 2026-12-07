@@ -38,7 +38,7 @@ export function overModal(G) {
     <div class="body"><div class="desc" style="font-size:16px">${esc(o.reason)}</div>
     <div class="statgrid"><div><b>${o.days}</b><small>Days</small></div><div><b>${n0(st.stats.kills)}</b><small>Kills</small></div><div><b>${n0(o.score)}</b><small>Score</small></div></div>
     <div class="item">${ic('trophy', 24, '#f2a63b')}<div class="grow"><div class="t">+${o.legacy} legacy points</div><small>${ms.length ? esc(ms.map((m) => m.n).join(' · ')) : 'Survive longer to earn milestones'} · spend them on perks for your next camp.</small></div></div>
-    ${leaderboardReady() ? `<div class="sec"><div class="lbl">Leaderboard</div><div class="row"><input class="txt" id="lbname" maxlength="24" placeholder="Your name" value="${esc(G.meta.name || '')}"><button class="btn pri" data-a="submit">Submit</button></div><div class="mute" style="font-size:12px">Opens GitHub to post your score. A bot checks it and adds it to the board.</div></div>` : ''}</div>
+    ${leaderboardReady() ? `<div class="sec"><div class="lbl">Leaderboard</div>${o.lb?.ok ? `<div class="item">${ic('trophy', 20, '#f2a63b')}<div class="grow"><div class="t">${esc(o.lb.entry.name)} is on the board</div><small>${o.lb.rank ? 'Rank #' + o.lb.rank : esc(o.lb.message)}</small></div></div>` : `<div class="row"><input class="txt" id="lbname" maxlength="24" placeholder="Your name" value="${esc(G.meta.name || '')}"${o.lb === 'sending' ? ' disabled' : ''}><button class="btn pri" data-a="submit"${o.lb === 'sending' ? ' disabled' : ''}>${o.lb === 'sending' ? 'Sending…' : 'Submit'}</button></div><div class="mute" style="font-size:12px">Posts your name and score to the public leaderboard.</div>`}</div>` : ''}</div>
     <div class="foot"><div class="row"><button class="btn pri lg grow" data-a="m-new">New camp</button><button class="btn lg" data-a="m-menu">Main menu</button></div></div>`);
 }
 export function pauseModal(G) {
@@ -87,7 +87,7 @@ export function legacyModal(G) {
 export function leaderboardModal(G, lb) {
   const rows = (lb && lb.entries || []).slice().sort((a, b) => b.score - a.score).slice(0, 50);
   return modal(`<header><div class="lbl">Leaderboard</div><h1>Longest survivors</h1></header><div class="body scroll" style="max-height:60vh">
-    ${!lb ? '<div class="mute">Loading…</div>' : rows.length ? `<div class="list">${rows.map((e, i) => `<div class="item"><b style="width:28px" class="${i < 3 ? 'amber' : 'mute'}">${i + 1}</b><div class="grow"><div class="t">${esc(e.name)}</div><small>${e.days} days · ${n0(e.kills)} kills${e.daily ? ' · daily ' + esc(e.daily) : ''}</small></div><b class="num">${n0(e.score)}</b></div>`).join('')}</div>` : `<div class="desc">${leaderboardReady() ? 'No scores yet. Be the first.' : 'The leaderboard is not set up for this copy of the game. Put your GitHub repository name in src/config.js (see the README).'}</div>`}</div>
+    ${!lb ? '<div class="mute">Loading…</div>' : rows.length ? `<div class="list">${rows.map((e, i) => `<div class="item"><b style="width:28px" class="${i < 3 ? 'amber' : 'mute'}">${i + 1}</b><div class="grow"><div class="t">${esc(e.name)}</div><small>${e.days} days · ${n0(e.kills)} kills${e.daily ? ' · daily ' + esc(e.daily) : ''}</small></div><b class="num">${n0(e.score)}</b></div>`).join('')}</div>` : `<div class="desc">${lb.error ? esc(lb.error) : 'No scores yet. Be the first.'}</div>`}</div>
     <div class="foot"><button class="btn lg" data-a="m-back">Back</button></div>`);
 }
 export function settingsModal(G) {

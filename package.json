@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs 5173",
-    "test": "node --test tests/sim.test.mjs",
+    "test": "node --test tests/sim.test.mjs tests/board.test.mjs",
     "icons": "node tools/icons.mjs"
   },
   "engines": { "node": ">=18" }

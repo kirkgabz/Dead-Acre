@@ -1,7 +1,6 @@
-// Deployment settings. The leaderboard needs only a public GitHub repository: no keys anywhere.
-// Set `repo` to "your-github-name/your-repo" after you push the project (see README).
+// Deployment settings. The leaderboard is the Vercel function in api/scores.js, backed by Upstash Redis
+// (see the README). The path is relative so the game also works from a sub-folder.
 export const LEADERBOARD = {
-  repo: 'kirkgabz/Dead-Acre',
-  branch: 'main',
+  api: 'api/scores',
 };
-export const GAME_VERSION = '1.0.0';
+export const GAME_VERSION = '1.1.0';

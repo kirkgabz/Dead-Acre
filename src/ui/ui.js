@@ -13,7 +13,7 @@ import { ic } from './icons.js';
 import { esc, resIc, clock, dur, n0, cost, clsColor } from './fmt.js';
 import { buildingPanel, buildPanel, squadsPanel, soldierPanel, worldPanel, researchPanel, logPanel } from './panels.js';
 import { eventModal, resultModal, reportModal, overModal, pauseModal, menuScreen, newGameModal, legacyModal, leaderboardModal, settingsModal, howtoModal, todayKey } from './modals.js';
-import { saveSummary, saveMeta, exportSave, importSave, fetchLeaderboard, scoreEntry, submitUrl, leaderboardReady } from '../store.js';
+import { saveSummary, saveMeta, exportSave, importSave, fetchLeaderboard, scoreEntry, submitScore, leaderboardReady } from '../store.js';
 
 export const SPEEDS = [1, 2, 4];
 const TOP_RES = ['food', 'water', 'wood', 'scrap', 'ammo', 'medicine', 'fuel', 'parts'];
@@ -264,7 +264,12 @@ export class UI {
         const name = (this.root.querySelector('#lbname')?.value || '').trim().slice(0, 24) || 'Survivor';
         G.meta.name = name; saveMeta(G.meta);
         if (!leaderboardReady()) { this.toast('Leaderboard is not configured'); break; }
-        window.open(submitUrl(scoreEntry(st, name)), '_blank', 'noopener');
+        if (st.over.lb === 'sending' || st.over.lb?.ok) break;
+        st.over.lb = 'sending'; this.dirty = true;
+        submitScore(scoreEntry(st, name)).then((r) => {
+          st.over.lb = r.ok ? r : null; this.dirty = true;
+          this.toast(r.ok ? (r.rank ? `On the board at #${r.rank}` : r.message) : r.error, r.ok);
+        });
         break;
       }
       // ---------------- menu

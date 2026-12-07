@@ -1,4 +1,4 @@
-// Saves (IndexedDB with a localStorage fallback), meta progress, and the GitHub-backed leaderboard.
+// Saves (IndexedDB with a localStorage fallback), meta progress, and the online leaderboard.
 import { serialize, deserialize, checksum } from './sim/save.js';
 import { LEADERBOARD } from './config.js';
 
@@ -57,26 +57,26 @@ export function meta() {
 }
 export function saveMeta(m) { try { localStorage.setItem(LS_META, JSON.stringify(m)); } catch {} }
 
-// ---------------------------------------------------------------- leaderboard (GitHub, keyless)
-// Reading is a plain fetch of leaderboard.json from the repository. Submitting opens a pre-filled
-// GitHub issue; a GitHub Action validates it and appends the entry (see .github/workflows/leaderboard.yml).
-export const leaderboardReady = () => !!LEADERBOARD.repo;
+// ---------------------------------------------------------------- leaderboard (Vercel function + Upstash Redis)
+// GET api/scores returns the top runs; POST api/scores checks a run and adds it (see api/_board.js).
+export const leaderboardReady = () => !!LEADERBOARD.api;
 export async function fetchLeaderboard() {
-  const urls = [];
-  if (LEADERBOARD.repo) urls.push(`https://raw.githubusercontent.com/${LEADERBOARD.repo}/${LEADERBOARD.branch}/leaderboard.json?t=${Date.now() / 60000 | 0}`);
-  urls.push('leaderboard.json');
-  for (const u of urls) {
-    try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.entries)) return j; } } catch {}
-  }
-  return { entries: [], updated: null };
+  try {
+    const r = await fetch(LEADERBOARD.api, { cache: 'no-store' });
+    const j = await r.json();
+    if (r.ok && Array.isArray(j.entries)) return j;
+    return { entries: [], error: j.error || 'The leaderboard is unavailable right now.' };
+  } catch { return { entries: [], error: 'Could not reach the leaderboard. Check your connection.' }; }
 }
 export function scoreEntry(st, name) {
   const e = { name: (name || 'Survivor').slice(0, 24), days: st.over.days || st.stats.days, kills: st.stats.kills, score: st.over.score, seed: st.seed, mode: st.mode, daily: st.dailyKey || '', date: new Date().toISOString().slice(0, 10) };
   e.sum = checksum(e);
   return e;
 }
-export function submitUrl(entry) {
-  const title = `score: ${entry.name} — ${entry.days} days, ${entry.score} pts`;
-  const body = 'Dead Acre leaderboard entry. Do not edit the block below.\n\n```json\n' + JSON.stringify(entry) + '\n```\n';
-  return `https://github.com/${LEADERBOARD.repo}/issues/new?labels=score&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+export async function submitScore(entry) {
+  try {
+    const r = await fetch(LEADERBOARD.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.ok ? j : { ok: false, error: j.error || 'The leaderboard is unavailable right now.' };
+  } catch { return { ok: false, error: 'Could not reach the leaderboard. Check your connection.' }; }
 }
